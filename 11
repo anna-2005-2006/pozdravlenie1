@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Premium Greeting</title>
+    <style>
+        :root {
+            --bg: #0a0e17;
+            --gold: #c5a059;
+            --gold-light: #e2c275;
+            --text: #ffffff;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            font-family: 'Playfair Display', serif;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        /* Фоновый холст для частиц */
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Контейнер с контентом */
+        .wrapper {
+            position: relative;
+            z-index: 2;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            background: radial-gradient(circle at center, transparent 0%, var(--bg) 80%);
+        }
+
+        .header-logo {
+            font-size: 0.7rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        h1 {
+            font-size: clamp(1.5rem, 8vw, 3rem);
+            margin: 0;
+            font-weight: 400;
+            letter-spacing: -1px;
+            line-height: 1.1;
+        }
+
+        .divider {
+            width: 40px;
+            height: 1px;
+            background: var(--gold);
+            margin: 30px auto;
+        }
+
+        .message {
+            max-width: 600px;
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(0.9rem, 4vw, 1.1rem);
+            line-height: 1.8;
+            font-weight: 300;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 40px;
+            mask-image: linear-gradient(to bottom, white 80%, transparent);
+            overflow-y: auto;
+            max-height: 40vh;
+            padding-right: 10px;
+        }
+
+        .message::-webkit-scrollbar { width: 2px; }
+        .message::-webkit-scrollbar-thumb { background: var(--gold); }
+
+        .btn {
+            background: none;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 15px 40px;
+            border-radius: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: var(--gold);
+            color: var(--bg);
+        }
+
+        /* Эффект появления */
+        .reveal {
+            animation: revealUp 1.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes revealUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 30px;
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="wrapper">
+        <div class="header-logo reveal" style="animation-delay: 0.2s;">Комплексный терминал • АТОМЭНЕРГОИНЖИНИРИНГ</div>
+        
+        <h1 class="reveal" style="animation-delay: 0.4s;">Нашим Капитанам <br><span style="color: var(--gold)">Неба и Дела</span></h1>
+        
+        <div class="divider reveal" style="animation-delay: 0.6s;"></div>
+
+        <div class="message reveal" style="animation-delay: 0.8s;">
+            <p>Дорогие коллеги! Весь женский состав поздравляет вас с Днём защитника Отечества!</p>
+            <p>Если представить нашу работу как кругосветное путешествие, то вы — те самые капитаны, которые не теряют курс, даже когда карта задач меняется в полете. Вы не боитесь грозовых фронтов и зон турбулентности. Спасибо, что берете управление в самые ответственные моменты. </p>
+            <p>Желаем вам попутного ветра в карьере, бесконечного запаса летных часов и только штатных режимов — на работе и дома. Пусть топливо вдохновения никогда не кончается!</p>
+        </div>
+
+        <button class="btn reveal" style="animation-delay: 1s;" onclick="booster()">Полный форсаж</button>
+
+        <div class="footer reveal" style="animation-delay: 1.2s;">23.02.2025 • С глубоким уважением</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.color = Math.random() > 0.5 ? '#c5a059' : '#ffffff';
+                this.opacity = Math.random();
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+            }
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function createParticles() {
+            for (let i = 0; i < 150; i++) particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        function booster() {
+            particles.forEach(p => {
+                p.speedX *= 15;
+                p.speedY *= 15;
+            });
+            setTimeout(() => {
+                particles.forEach(p => p.reset());
+            }, 1000);
+        }
+
+        window.addEventListener('resize', init);
+        init();
+        createParticles();
+        animate();
+
+        // Параллакс эффект для мыши
+        window.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            document.querySelector('.wrapper').style.transform = `translate(${x}px, ${y}px)`;
+        });
+    </script>
+</body>
+</html>
